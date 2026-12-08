@@ -1,0 +1,27 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Create an account{% endblock %}
+
+{% block body %}
+<div class="row justify-content-center">
+    <div class="col-md-7 col-lg-5">
+        <div class="glass-card p-4 mt-4">
+            <div class="text-center mb-3">
+                <div class="stat-icon s-green mx-auto mb-2"><i class="bi bi-person-plus"></i></div>
+                <h3 class="section-title mb-0">Create your <span>account</span></h3>
+            </div>
+
+            {{ form_start(form) }}
+                {{ form_widget(form) }}
+                <button class="btn btn-glow w-100 rounded-pill mt-2" type="submit">
+                    <i class="bi bi-check2-circle"></i> Register
+                </button>
+            {{ form_end(form) }}
+
+            <p class="text-center small mt-3 mb-0">
+                Already have an account? <a href="{{ path('app_login') }}">Sign in</a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,176 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Lost &amp; Found - Reunite people with their things{% endblock %}
+
+{% block body %}
+<section class="hero-wow text-center mb-5">
+    <span class="blob blob-1"></span>
+    <span class="blob blob-2"></span>
+    <span class="blob blob-3"></span>
+    <i class="bi bi-key float-icon fi-1"></i>
+    <i class="bi bi-phone float-icon fi-2"></i>
+    <i class="bi bi-wallet2 float-icon fi-3"></i>
+    <i class="bi bi-bag float-icon fi-4"></i>
+
+    <div class="hero-content">
+        <span class="badge-glass mb-4"><i class="bi bi-mortarboard"></i> TEK-UP Symfony project</span>
+
+        <h1 class="hero-title">
+            Lost something?<br>
+            Let's <span class="rotator" data-words="find it,return it,report it,claim it">find it</span> together.
+        </h1>
+        <p class="hero-lead mx-auto mt-3">
+            Lost &amp; Found is a community platform where members report lost and found items,
+            and the administrators verify every report and every request before an item goes back to its owner.
+        </p>
+
+        <div class="d-flex flex-wrap justify-content-center gap-3 mt-4">
+            <a href="{{ path('app_login') }}" class="btn btn-glow btn-lg rounded-pill px-4">
+                <i class="bi bi-box-arrow-in-right"></i> Sign in
+            </a>
+            <a href="{{ path('app_register') }}" class="btn btn-light btn-lg rounded-pill px-4 fw-semibold">
+                <i class="bi bi-person-plus"></i> Create a free account
+            </a>
+        </div>
+        <p class="small mt-3 mb-0 opacity-75"><i class="bi bi-lock"></i> Items are visible only to registered members.</p>
+    </div>
+</section>
+
+<section class="mb-5">
+    <div class="row g-4 align-items-center">
+        <div class="col-lg-6 reveal">
+            <h3 class="section-title">What is <span>Lost &amp; Found</span>?</h3>
+            <p class="text-secondary">
+                Every day, people lose phones, keys, wallets, bags and documents, and other people find them.
+                This application connects both sides in one safe place.
+            </p>
+            <p class="text-secondary mb-0">
+                You publish a report with a photo, the administrator checks it, and the community can then
+                search the board and send a request with proof. Nothing is returned without a verification.
+            </p>
+        </div>
+        <div class="col-lg-6 reveal" style="--d: .1s">
+            <div class="glass-card p-4">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <div class="stat-icon s-red"><i class="bi bi-exclamation-circle"></i></div>
+                    <div><strong>Lost</strong><div class="text-secondary small">You lost an item and want to find it.</div></div>
+                </div>
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <div class="stat-icon s-green"><i class="bi bi-check-circle"></i></div>
+                    <div><strong>Found</strong><div class="text-secondary small">You found an item and want to return it.</div></div>
+                </div>
+                <div class="d-flex align-items-center gap-3">
+                    <div class="stat-icon s-blue"><i class="bi bi-shield-check"></i></div>
+                    <div><strong>Verified</strong><div class="text-secondary small">An administrator checks reports and requests.</div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="mb-5">
+    <h3 class="section-title text-center mb-4 reveal">Main <span>features</span></h3>
+    {% set features = [
+        {icon: 'bi-megaphone', title: 'Report an item', text: 'Describe the item, choose a category and a place, add the date and a photo.'},
+        {icon: 'bi-search', title: 'Search and filter', text: 'Find items by keyword, type (lost or found) and category.'},
+        {icon: 'bi-shield-check', title: 'Admin verification', text: 'Every report goes to a waiting list and is published only after approval.'},
+        {icon: 'bi-chat-left-text', title: 'Ownership requests', text: 'Send a request with proof. The admin checks it and contacts you by email.'},
+        {icon: 'bi-folder2-open', title: 'My reports', text: 'Follow the status of your posts, edit them, or delete them if you made a mistake.'},
+        {icon: 'bi-lock', title: 'Secure accounts', text: 'Passwords are hashed, forms are protected, and your contact details stay private.'},
+    ] %}
+    <div class="row g-3">
+        {% for f in features %}
+            <div class="col-md-6 col-lg-4 reveal" style="--d: {{ (loop.index0 % 3) * 0.1 }}s">
+                <div class="glass-card p-4 h-100">
+                    <div class="stat-icon s-blue mb-3"><i class="bi {{ f.icon }}"></i></div>
+                    <h5>{{ f.title }}</h5>
+                    <p class="text-secondary mb-0">{{ f.text }}</p>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="mb-5">
+    <h3 class="section-title text-center mb-4 reveal">How it <span>works</span></h3>
+    {% set steps = [
+        {icon: 'bi-person-plus', title: 'Create an account', text: 'Register with your name and email, then sign in.'},
+        {icon: 'bi-megaphone', title: 'Publish a report', text: 'Say what you lost or found. Your report enters the waiting list.'},
+        {icon: 'bi-shield-check', title: 'Admin approves', text: 'The administrator checks the report and publishes it.'},
+        {icon: 'bi-emoji-smile', title: 'Get reunited', text: 'The owner sends a request with proof, and the admin organizes the return.'},
+    ] %}
+    <div class="row g-3">
+        {% for s in steps %}
+            <div class="col-md-6 col-lg-3 reveal" style="--d: {{ loop.index0 * 0.1 }}s">
+                <div class="step h-100">
+                    <div class="step-num">{{ loop.index }}</div>
+                    <h5><i class="bi {{ s.icon }}"></i> {{ s.title }}</h5>
+                    <p class="text-secondary mb-0">{{ s.text }}</p>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="mb-5">
+    <div class="row g-3">
+        <div class="col-md-6 reveal">
+            <div class="glass-card p-4 h-100">
+                <h5><i class="bi bi-person text-primary"></i> For members</h5>
+                <ul class="text-secondary mb-0">
+                    <li>Publish lost and found reports with photos</li>
+                    <li>Search the board of published items</li>
+                    <li>Send a request to claim an item</li>
+                    <li>Edit or delete your own posts at any time</li>
+                </ul>
+            </div>
+        </div>
+        <div class="col-md-6 reveal" style="--d: .1s">
+            <div class="glass-card p-4 h-100">
+                <h5><i class="bi bi-shield-lock text-danger"></i> For administrators</h5>
+                <ul class="text-secondary mb-0">
+                    <li>Approve or reject new reports</li>
+                    <li>Approve or reject ownership requests</li>
+                    <li>Manage items, categories and places</li>
+                    <li>Mark an item as returned to its owner</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="mb-5">
+    <h3 class="section-title text-center mb-4 reveal">Frequently asked <span>questions</span></h3>
+    {% set faq = [
+        {q: 'Do I need an account?', a: 'Yes. You need a free account to browse the items, publish a report, or send a request.'},
+        {q: 'Who can see my contact details?', a: 'Only the administrators. Your email and phone number are not shown on the public pages.'},
+        {q: 'Why is my report not visible right away?', a: 'Each new report goes to a waiting list. It is published after an administrator approves it.'},
+        {q: 'Can I edit or delete my report?', a: 'Yes, in the My reports page. An edited report goes back to the waiting list for a new check.'},
+        {q: 'How do I get my item back?', a: 'Open the item, send a request with details that prove it is yours, and wait for the admin to contact you.'},
+    ] %}
+    <div class="accordion reveal" id="faq">
+        {% for item in faq %}
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button {{ loop.first ? '' : 'collapsed' }}" type="button"
+                            data-bs-toggle="collapse" data-bs-target="#faq{{ loop.index }}">
+                        {{ item.q }}
+                    </button>
+                </h2>
+                <div id="faq{{ loop.index }}" class="accordion-collapse collapse {{ loop.first ? 'show' }}" data-bs-parent="#faq">
+                    <div class="accordion-body text-secondary">{{ item.a }}</div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="cta-band text-center reveal">
+    <h2 class="fw-bold">Ready to help an item find its way home?</h2>
+    <p class="opacity-75 mb-4">Create your free account and publish your first report in less than a minute.</p>
+    <a href="{{ path('app_register') }}" class="btn btn-light btn-lg rounded-pill px-5 fw-semibold me-2">
+        <i class="bi bi-person-plus"></i> Create an account
+    </a>
+    <a href="{{ path('app_login') }}" class="btn btn-outline-light btn-lg rounded-pill px-5">Sign in</a>
+</section>
+{% endblock %}

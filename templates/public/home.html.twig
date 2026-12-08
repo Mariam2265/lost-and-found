@@ -1,0 +1,129 @@
+{% extends 'base.html.twig' %}
+{% import 'public/_icons.html.twig' as ui %}
+
+{% block title %}Lost &amp; Found - Reunite people with their things{% endblock %}
+
+{% block body %}
+<section class="hero-wow text-center mb-5">
+    <span class="blob blob-1"></span>
+    <span class="blob blob-2"></span>
+    <span class="blob blob-3"></span>
+    <i class="bi bi-key float-icon fi-1"></i>
+    <i class="bi bi-phone float-icon fi-2"></i>
+    <i class="bi bi-wallet2 float-icon fi-3"></i>
+    <i class="bi bi-bag float-icon fi-4"></i>
+
+    <div class="hero-content">
+        <span class="badge-glass mb-4">
+            <i class="bi bi-stars"></i> {{ resolvedCount }} items already returned to their owners
+        </span>
+
+        <h1 class="hero-title">
+            Lost your <span class="rotator" data-words="wallet,keys,phone,bag,documents">wallet</span>?<br>
+            Let's find it together.
+        </h1>
+        <p class="hero-lead mx-auto mt-3">
+            Search the community board, report what you lost or found, and get reunited in a few clicks.
+        </p>
+
+        <form action="{{ path('app_items') }}" method="get" class="search-pill mx-auto my-4">
+            <i class="bi bi-search ms-3"></i>
+            <input type="text" name="q" placeholder="Search: black wallet, keys, phone..." aria-label="Search">
+            <button class="btn btn-glow rounded-pill px-4">Search</button>
+        </form>
+
+        <div class="d-flex flex-wrap justify-content-center gap-3">
+            <a href="{{ path('app_report', {type: 'lost'}) }}" class="btn btn-lost btn-lg rounded-pill px-4">
+                <i class="bi bi-exclamation-circle"></i> I lost something
+            </a>
+            <a href="{{ path('app_report', {type: 'found'}) }}" class="btn btn-found btn-lg rounded-pill px-4">
+                <i class="bi bi-check-circle"></i> I found something
+            </a>
+        </div>
+    </div>
+</section>
+
+<section class="row g-3 mb-5">
+    {% set stats = [
+        {label: 'Lost items', value: lostCount, icon: 'bi-exclamation-circle', cls: 's-red'},
+        {label: 'Found items', value: foundCount, icon: 'bi-check-circle', cls: 's-green'},
+        {label: 'Returned to owners', value: resolvedCount, icon: 'bi-heart', cls: 's-blue'},
+    ] %}
+    {% for s in stats %}
+        <div class="col-md-4 reveal" style="--d: {{ loop.index0 * 0.1 }}s">
+            <div class="glass-card stat-wow p-4 d-flex align-items-center gap-3">
+                <div class="stat-icon {{ s.cls }}"><i class="bi {{ s.icon }}"></i></div>
+                <div>
+                    <div class="stat-num counter" data-count="{{ s.value }}">{{ s.value }}</div>
+                    <div class="text-secondary">{{ s.label }}</div>
+                </div>
+            </div>
+        </div>
+    {% endfor %}
+</section>
+
+{% if categories|length %}
+<section class="mb-5 reveal">
+    <h3 class="section-title mb-3">Browse by <span>category</span></h3>
+    <div class="d-flex flex-wrap gap-2">
+        {% for category in categories %}
+            <a class="cat-pill" href="{{ path('app_items', {category: category.id}) }}">
+                {{ ui.icon(category.name) }} {{ category.name }}
+            </a>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<section class="mb-5">
+    <h3 class="section-title text-center mb-4 reveal">How it <span>works</span></h3>
+    {% set steps = [
+        {icon: 'bi-megaphone', title: 'Report', text: 'Describe the item, add a photo, choose the place and the date.'},
+        {icon: 'bi-search-heart', title: 'Match', text: 'The community searches and sends a request with proof.'},
+        {icon: 'bi-emoji-smile', title: 'Reunite', text: 'The team verifies and contacts you by email. Item returned!'},
+    ] %}
+    <div class="row g-3">
+        {% for s in steps %}
+            <div class="col-md-4 reveal" style="--d: {{ loop.index0 * 0.12 }}s">
+                <div class="step h-100">
+                    <div class="step-num">{{ loop.index }}</div>
+                    <h5><i class="bi {{ s.icon }}"></i> {{ s.title }}</h5>
+                    <p class="text-secondary mb-0">{{ s.text }}</p>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="mb-5">
+    <div class="d-flex justify-content-between align-items-end mb-3 reveal">
+        <h3 class="section-title mb-0">Latest <span>items</span></h3>
+        <a href="{{ path('app_items') }}" class="fw-semibold text-decoration-none">
+            See all <i class="bi bi-arrow-right"></i>
+        </a>
+    </div>
+    <div class="row g-4">
+        {% for item in latest|slice(0, 6) %}
+            <div class="col-md-6 col-lg-4 reveal" style="--d: {{ loop.index0 * 0.08 }}s">
+                {{ include('public/_card.html.twig', {item: item}) }}
+            </div>
+        {% else %}
+            <div class="col-12">
+                <div class="glass-card p-5 text-center">
+                    <i class="bi bi-inbox fs-1 text-secondary"></i>
+                    <h5 class="mt-2">No items yet</h5>
+                    <a href="{{ path('app_report') }}" class="btn btn-glow rounded-pill mt-2">Be the first to report one</a>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="cta-band text-center reveal">
+    <h2 class="fw-bold">Every item has a story. Help it find its way home.</h2>
+    <p class="opacity-75 mb-4">It takes less than a minute to publish a report.</p>
+    <a href="{{ path('app_report') }}" class="btn btn-light btn-lg rounded-pill px-5 fw-semibold">
+        <i class="bi bi-plus-circle"></i> Report an item
+    </a>
+</section>
+{% endblock %}

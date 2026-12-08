@@ -1,0 +1,10 @@
+{% macro icon(name) %}
+    {% set icons = {
+        'phone': 'bi-phone',
+        'keys': 'bi-key',
+        'wallet': 'bi-wallet2',
+        'bag': 'bi-bag',
+        'documents': 'bi-file-earmark-text',
+    } %}
+    <i class="bi {{ icons[name|lower] ?? 'bi-tag' }}"></i>
+{% endmacro %}

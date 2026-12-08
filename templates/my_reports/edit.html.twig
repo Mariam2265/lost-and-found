@@ -1,0 +1,31 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Edit my report{% endblock %}
+
+{% block body %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="glass-card p-4">
+            <h3 class="section-title mb-1">Edit <span>my report</span></h3>
+            <p class="text-secondary small">
+                After saving, the report goes back to the waiting list until the admin approves it again.
+            </p>
+
+            {% if item.photo %}
+                <img src="{{ asset('uploads/items/' ~ item.photo) }}" class="thumb mb-3" alt="Current photo">
+                <span class="small text-muted">Current photo (upload a new one to replace it)</span>
+            {% endif %}
+
+            {{ form_start(form) }}
+                {{ form_widget(form) }}
+                <div class="d-flex gap-2 mt-3">
+                    <button type="submit" class="btn btn-glow rounded-pill px-4">
+                        <i class="bi bi-check2"></i> Save changes
+                    </button>
+                    <a href="{{ path('app_my_reports') }}" class="btn btn-outline-secondary rounded-pill px-4">Cancel</a>
+                </div>
+            {{ form_end(form) }}
+        </div>
+    </div>
+</div>
+{% endblock %}

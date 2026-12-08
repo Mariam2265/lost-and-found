@@ -1,0 +1,79 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ item.title }}{% endblock %}
+
+{% block body %}
+<a href="{{ path('app_items') }}" class="btn btn-link px-0 mb-2"><i class="bi bi-arrow-left"></i> Back to items</a>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        {% if item.photo %}
+            <img src="{{ asset('uploads/items/' ~ item.photo) }}" class="detail-img mb-3" alt="{{ item.title }}">
+        {% endif %}
+
+        <span class="badge bg-{{ item.status == 'lost' ? 'danger' : 'success' }} fs-6">
+            {{ item.status == 'lost' ? 'Lost' : 'Found' }}
+        </span>
+        {% if item.resolved %}<span class="badge bg-secondary fs-6">Resolved</span>{% endif %}
+
+        <h2 class="mt-2">{{ item.title }}</h2>
+        <p>{{ item.description|nl2br }}</p>
+
+        <ul class="list-group">
+            <li class="list-group-item"><i class="bi bi-tag"></i> Category: <strong>{{ item.category }}</strong></li>
+            <li class="list-group-item"><i class="bi bi-geo-alt"></i> Place: <strong>{{ item.location }}</strong></li>
+            <li class="list-group-item"><i class="bi bi-calendar"></i> Date: <strong>{{ item.eventDate|date('d M Y') }}</strong></li>
+            <li class="list-group-item"><i class="bi bi-clock"></i> Reported on: {{ item.createdAt|date('d M Y') }}</li>
+        </ul>
+    </div>
+
+    <div class="col-lg-5">
+    <div class="card shadow-sm">
+        <div class="card-body">
+            {% if item.resolved %}
+                <div class="alert alert-secondary mb-0">
+                    <i class="bi bi-check2-circle"></i> This item has been returned to its owner.
+                </div>
+            {% elseif is_granted('ROLE_ADMIN') %}
+                <div class="alert alert-info mb-0">
+                    <i class="bi bi-shield-check"></i> Admin preview. Requests are reviewed from the dashboard.
+                </div>
+            {% elseif not app.user %}
+                <h5 class="card-title">
+                    {{ item.status == 'found' ? 'Is this your item?' : 'Did you find this item?' }}
+                </h5>
+                <p class="text-muted small">Sign in to send a request to the admin.</p>
+                <a href="{{ path('app_login') }}" class="btn btn-glow rounded-pill w-100 mb-2">
+                    <i class="bi bi-box-arrow-in-right"></i> Sign in
+                </a>
+                <a href="{{ path('app_register') }}" class="btn btn-outline-success rounded-pill w-100">Create an account</a>
+            {% elseif item.owner and item.owner.id == app.user.id %}
+                <div class="alert alert-info mb-0">
+                    <i class="bi bi-person-check"></i> This is your report.
+                   <a href="{{ path('app_my_reports') }}">Manage it</a> |
+{% if item.approved and not item.resolved %}
+    <a href="{{ path('app_my_report_poster', {id: item.id}) }}" target="_blank" rel="noopener">Print a poster</a>
+{% endif %}
+                </div>
+            {% else %}
+                <h5 class="card-title">
+                    {{ item.status == 'found' ? 'Is this your item?' : 'Did you find this item?' }}
+                </h5>
+                <p class="text-muted small">Send your details. The admin will check and contact you by email.</p>
+                {{ form_start(form) }}
+                    {{ form_widget(form) }}
+                    <button type="submit" class="btn btn-glow rounded-pill w-100">
+                        <i class="bi bi-send"></i> {{ item.status == 'found' ? 'This is mine' : 'I found it' }}
+                    </button>
+                {{ form_end(form) }}
+            {% endif %}
+        </div>
+    </div>
+</div>
+</div>
+{% if not item.approved %}
+    <div class="alert alert-warning">
+        <i class="bi bi-eye"></i> Preview: this report is not published yet (status: {{ item.reviewStatus }}).
+    </div>
+{% endif %}
+{% endblock %}

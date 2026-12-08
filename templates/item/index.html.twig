@@ -1,0 +1,67 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Items (admin){% endblock %}
+
+{% block body %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">Items</h2>
+    <a class="btn btn-success" href="{{ path('app_item_new') }}"><i class="bi bi-plus-lg"></i> New item</a>
+</div>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col"><input name="q" class="form-control" placeholder="Search..." value="{{ app.request.query.get('q') }}"></div>
+    <div class="col-auto">
+        <select name="status" class="form-select">
+            <option value="">All</option>
+            <option value="lost" {{ app.request.query.get('status') == 'lost' ? 'selected' }}>Lost</option>
+            <option value="found" {{ app.request.query.get('status') == 'found' ? 'selected' }}>Found</option>
+        </select>
+    </div>
+    <div class="col-auto"><button class="btn btn-primary">Search</button></div>
+</form>
+
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead>
+                <tr><th></th><th>Title</th><th>Type</th><th>Category</th><th>Place</th><th>Claims</th><th>Status</th><th class="text-end">Actions</th></tr>
+            </thead>
+            <tbody>
+            {% for item in items %}
+                <tr>
+                    <td>
+                        {% if item.photo %}
+                            <img src="{{ asset('uploads/items/' ~ item.photo) }}" class="thumb" alt="">
+                        {% endif %}
+                    </td>
+                    <td>{{ item.title }}</td>
+                    <td><span class="badge bg-{{ item.status == 'lost' ? 'danger' : 'success' }}">{{ item.status }}</span></td>
+                    <td>{{ item.category }}</td>
+                    <td>{{ item.location }}</td>
+                    <td>{{ item.claims|length }}</td>
+                    <td>
+                        {% if item.resolved %}<span class="badge bg-secondary">Resolved</span>
+                        {% else %}<span class="badge bg-warning text-dark">Open</span>{% endif %}
+                    </td>
+                    <td class="text-end">
+                        <a class="btn btn-outline-secondary btn-sm" href="{{ path('app_item_show', {id: item.id}) }}">Show</a>
+                        <a class="btn btn-outline-primary btn-sm" href="{{ path('app_item_edit', {id: item.id}) }}">Edit</a>
+                        <form method="post" action="{{ path('app_admin_item_resolve', {id: item.id}) }}" class="d-inline">
+                            <input type="hidden" name="_token" value="{{ csrf_token('resolve' ~ item.id) }}">
+                            <button class="btn btn-outline-success btn-sm">{{ item.resolved ? 'Reopen' : 'Resolve' }}</button>
+                        </form>
+                        <form method="post" action="{{ path('app_item_delete', {id: item.id}) }}" class="d-inline"
+      onsubmit="return confirm('Delete this item?');">
+    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ item.id) }}">
+    <button class="btn btn-outline-danger btn-sm">Delete</button>
+</form>
+                    </td>
+                </tr>
+            {% else %}
+                <tr><td colspan="8" class="text-center text-muted py-4">No items found.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

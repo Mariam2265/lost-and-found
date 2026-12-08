@@ -1,0 +1,55 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Browse items{% endblock %}
+
+{% block body %}
+<h2 class="mb-3">Browse items</h2>
+
+<form method="get" class="glass-card p-3 mb-4">
+    <div class="row g-2">
+        <div class="col-md-5">
+            <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Search...">
+        </div>
+        <div class="col-md-2">
+            <select name="status" class="form-select">
+                <option value="">All types</option>
+                <option value="lost" {{ status == 'lost' ? 'selected' }}>Lost</option>
+                <option value="found" {{ status == 'found' ? 'selected' }}>Found</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <select name="category" class="form-select">
+                <option value="">All categories</option>
+                {% for category in categories %}
+                    <option value="{{ category.id }}" {{ categoryId == category.id ? 'selected' }}>{{ category.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2 d-grid">
+            <button class="btn btn-primary"><i class="bi bi-search"></i> Filter</button>
+        </div>
+    </div>
+</form>
+
+<p class="text-muted">{{ total }} result{{ total != 1 ? 's' }}</p>
+
+<div class="row g-3">
+    {% for item in items %}
+        <div class="col-md-4">{{ include('public/_card.html.twig', {item: item}) }}</div>
+    {% else %}
+        <div class="col-12"><div class="alert alert-warning">No items match your search.</div></div>
+    {% endfor %}
+</div>
+
+{% if pages > 1 %}
+<nav class="mt-4">
+    <ul class="pagination justify-content-center">
+        {% for p in 1..pages %}
+            <li class="page-item {{ p == page ? 'active' }}">
+                <a class="page-link" href="{{ path('app_items', app.request.query.all|merge({page: p})) }}">{{ p }}</a>
+            </li>
+        {% endfor %}
+    </ul>
+</nav>
+{% endif %}
+{% endblock %}

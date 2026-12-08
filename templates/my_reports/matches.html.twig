@@ -1,0 +1,49 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Possible matches{% endblock %}
+
+{% block body %}
+<a href="{{ path('app_my_reports') }}" class="btn btn-link px-0 mb-2"><i class="bi bi-arrow-left"></i> Back to my reports</a>
+
+<h2 class="section-title mb-1"><i class="bi bi-stars"></i> Possible <span>matches</span></h2>
+<p class="text-secondary">
+    For your {{ item.status }} item: <strong>{{ item.title }}</strong>.
+    {% if item.status == 'lost' %}
+        Open an item and click "This is mine" to send a request with your proof.
+    {% else %}
+        Open an item and click "I found it" to tell the admin that you have it.
+    {% endif %}
+</p>
+
+<div class="row g-4">
+    {% for m in matches %}
+        {% set other = item.status == 'lost' ? m.foundItem : m.lostItem %}
+        <div class="col-md-6 col-lg-4">
+            <div class="glass-card p-3 mb-2">
+                <div class="d-flex justify-content-between small mb-1">
+                    <strong>{{ m.score }}% match</strong>
+                    {% if m.status == 'confirmed' %}
+                        <span class="badge bg-success"><i class="bi bi-patch-check"></i> Confirmed by the admin</span>
+                    {% endif %}
+                </div>
+                <div class="progress" style="height: 10px;">
+                    <div class="progress-bar bg-{{ m.score >= 80 ? 'success' : (m.score >= 70 ? 'warning' : 'info') }}"
+                         style="width: {{ m.score }}%"></div>
+                </div>
+            </div>
+            {{ include('public/_card.html.twig', {item: other}) }}
+            <a href="{{ path('app_item_view', {id: other.id}) }}" class="btn btn-glow rounded-pill w-100 mt-2">
+                <i class="bi bi-send"></i>
+                {{ item.status == 'lost' ? 'This is mine: send a request' : 'I have it: send a request' }}
+            </a>
+        </div>
+    {% else %}
+        <div class="col-12">
+            <div class="glass-card p-5 text-center text-muted">
+                <i class="bi bi-search fs-1"></i>
+                <p class="mt-2 mb-0">No match for now. You will get a notification as soon as a similar item is published.</p>
+            </div>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}

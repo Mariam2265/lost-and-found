@@ -1,0 +1,34 @@
+{% import 'public/_icons.html.twig' as ui %}
+
+<article class="item-card h-100 {{ item.resolved ? 'is-resolved' }}">
+    <div class="item-media">
+        {% if item.photo %}
+            <img src="{{ asset('uploads/items/' ~ item.photo) }}" alt="{{ item.title }}" loading="lazy">
+        {% else %}
+            <div class="media-empty"><i class="bi bi-image"></i></div>
+        {% endif %}
+
+        <span class="pill pill-{{ item.status }}">
+            <i class="bi {{ item.status == 'lost' ? 'bi-exclamation-circle' : 'bi-check-circle' }}"></i>
+            {{ item.status == 'lost' ? 'Lost' : 'Found' }}
+        </span>
+        {% if item.resolved %}
+            <span class="pill pill-done"><i class="bi bi-patch-check-fill"></i> Returned</span>
+        {% endif %}
+    </div>
+
+    <div class="p-3">
+        <h5 class="item-title">{{ item.title }}</h5>
+        <div class="chips">
+            <span class="chip">{{ ui.icon(item.category.name) }} {{ item.category }}</span>
+            <span class="chip"><i class="bi bi-geo-alt"></i> {{ item.location }}</span>
+            <span class="chip"><i class="bi bi-calendar-event"></i> {{ item.eventDate|date('d M') }}</span>
+        </div>
+        <p class="item-desc">
+            {{ item.description|length > 90 ? item.description|slice(0, 90) ~ '...' : item.description }}
+        </p>
+        <a href="{{ path('app_item_view', {id: item.id}) }}" class="btn btn-glow btn-sm rounded-pill w-100 stretched-link">
+            View details <i class="bi bi-arrow-right"></i>
+        </a>
+    </div>
+</article>

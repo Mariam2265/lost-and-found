@@ -1,0 +1,187 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Statistics{% endblock %}
+
+{% block body %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <h2 class="section-title mb-0"><i class="bi bi-bar-chart-line"></i> Statistics &amp; <span>reports</span></h2>
+    <a href="{{ path('app_admin_export_items') }}" class="btn btn-glow rounded-pill">
+        <i class="bi bi-file-earmark-spreadsheet"></i> Export items (CSV)
+    </a>
+</div>
+
+<div class="row g-3 mb-4">
+    {% set cards = [
+        {label: 'Published items', value: summary.published, icon: 'bi-collection', cls: 's-blue'},
+        {label: 'Returned to owners', value: summary.returned, icon: 'bi-heart', cls: 's-green'},
+        {label: 'Reports waiting', value: summary.pendingItems, icon: 'bi-hourglass-split', cls: 's-red'},
+        {label: 'Claims waiting', value: summary.pendingClaims, icon: 'bi-chat-left-text', cls: 's-red'},
+        {label: 'Accounts', value: summary.members, icon: 'bi-people', cls: 's-blue'},
+    ] %}
+    {% for c in cards %}
+        <div class="col-6 col-lg">
+            <div class="glass-card p-3 d-flex align-items-center gap-3 h-100">
+                <div class="stat-icon {{ c.cls }}"><i class="bi {{ c.icon }}"></i></div>
+                <div>
+                    <div class="stat-num">{{ c.value }}</div>
+                    <div class="text-secondary small">{{ c.label }}</div>
+                </div>
+            </div>
+        </div>
+    {% endfor %}
+</div>
+
+<div class="glass-card p-3 mb-4">
+    <div class="d-flex justify-content-between mb-1">
+        <strong><i class="bi bi-trophy"></i> Recovery rate</strong>
+        <strong>{{ summary.recoveryRate }}%</strong>
+    </div>
+    <div class="progress" style="height: 14px;">
+        <div class="progress-bar bg-success" style="width: {{ summary.recoveryRate }}%"></div>
+    </div>
+    <div class="small text-muted mt-1">
+        {{ summary.returned }} item(s) returned out of {{ summary.published }} published.
+    </div>
+</div>
+
+<div id="stats" data-charts="{{ charts|json_encode }}">
+    <div class="row g-3 mb-3">
+        <div class="col-lg-8">
+            <div class="glass-card p-3 h-100">
+                <h6 class="mb-3">Reports per month</h6>
+                <div style="height: 300px;"><canvas id="chartMonth"></canvas></div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="glass-card p-3 h-100">
+                <h6 class="mb-3">Lost vs found</h6>
+                <div style="height: 300px;"><canvas id="chartType"></canvas></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-3">
+        <div class="col-lg-6">
+            <div class="glass-card p-3 h-100">
+                <h6 class="mb-3">Items by category</h6>
+                <div style="height: 300px;"><canvas id="chartCategory"></canvas></div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="glass-card p-3 h-100">
+                <h6 class="mb-3">Top 5 places</h6>
+                <div style="height: 300px;"><canvas id="chartPlaces"></canvas></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-lg-6">
+            <div class="glass-card p-3 h-100">
+                <h6 class="mb-3">Claims by status</h6>
+                <div style="height: 280px;"><canvas id="chartClaims"></canvas></div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="glass-card p-3 h-100">
+                <h6 class="mb-3">Admin verification of reports</h6>
+                <div style="height: 280px;"><canvas id="chartReview"></canvas></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var root = document.getElementById('stats');
+    if (!root || !window.Chart) { return; }
+
+    var d = JSON.parse(root.dataset.charts);
+
+    Chart.defaults.color = getComputedStyle(document.body).color;
+    Chart.defaults.borderColor = 'rgba(128, 128, 128, 0.2)';
+    Chart.defaults.font.family = "'Plus Jakarta Sans', system-ui, sans-serif";
+
+    var RED = '#f43f5e', GREEN = '#10b981', BLUE = '#6366f1', AMBER = '#f59e0b', CYAN = '#06b6d4';
+    var palette = [BLUE, CYAN, GREEN, AMBER, RED, '#a855f7', '#ec4899', '#94a3b8'];
+    var integerAxis = { beginAtZero: true, ticks: { precision: 0 } };
+
+    function make(id, config) {
+        var canvas = document.getElementById(id);
+        if (canvas) { new Chart(canvas, config); }
+    }
+
+    function colors(count) {
+        var list = [];
+        for (var i = 0; i < count; i++) { list.push(palette[i % palette.length]); }
+        return list;
+    }
+
+    make('chartMonth', {
+        type: 'bar',
+        data: {
+            labels: d.month.labels,
+            datasets: [
+                { label: 'Lost', data: d.month.lost, backgroundColor: RED, borderRadius: 6 },
+                { label: 'Found', data: d.month.found, backgroundColor: GREEN, borderRadius: 6 }
+            ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: integerAxis } }
+    });
+
+    make('chartType', {
+        type: 'doughnut',
+        data: { labels: ['Lost', 'Found'], datasets: [{ data: d.type, backgroundColor: [RED, GREEN], borderWidth: 0 }] },
+        options: { responsive: true, maintainAspectRatio: false, cutout: '65%' }
+    });
+
+    make('chartCategory', {
+        type: 'bar',
+        data: {
+            labels: d.category.labels,
+            datasets: [{ label: 'Items', data: d.category.values, backgroundColor: colors(d.category.labels.length), borderRadius: 6 }]
+        },
+        options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: { x: integerAxis }
+        }
+    });
+
+    make('chartPlaces', {
+        type: 'bar',
+        data: {
+            labels: d.places.labels,
+            datasets: [{ label: 'Items', data: d.places.values, backgroundColor: BLUE, borderRadius: 6 }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: { y: integerAxis }
+        }
+    });
+
+    make('chartClaims', {
+        type: 'doughnut',
+        data: {
+            labels: ['Pending', 'Approved', 'Rejected'],
+            datasets: [{ data: d.claims, backgroundColor: [AMBER, GREEN, RED], borderWidth: 0 }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, cutout: '65%' }
+    });
+
+    make('chartReview', {
+        type: 'doughnut',
+        data: {
+            labels: ['Waiting', 'Published', 'Rejected'],
+            datasets: [{ data: d.review, backgroundColor: [AMBER, GREEN, RED], borderWidth: 0 }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, cutout: '65%' }
+    });
+});
+</script>
+{% endblock %}

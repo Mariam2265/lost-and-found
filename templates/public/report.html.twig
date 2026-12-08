@@ -1,0 +1,83 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Report an item{% endblock %}
+
+{% block body %}
+{% set type = form.status.vars.value %}
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card shadow-sm border-0">
+            <div class="card-header text-white py-3 bg-{{ type == 'found' ? 'success' : 'danger' }}">
+                <h3 class="mb-0">
+                    {% if type == 'found' %}
+                        <i class="bi bi-check-circle"></i> I found something
+                    {% else %}
+                        <i class="bi bi-exclamation-circle"></i> I lost something
+                    {% endif %}
+                </h3>
+            </div>
+
+            <div class="card-body p-4">
+                {{ form_start(form) }}
+                    {{ form_errors(form) }}
+
+                    <h6 class="text-uppercase text-muted mb-3">1. About the item</h6>
+                    {{ form_row(form.status) }}
+                    {{ form_row(form.title) }}
+                    {{ form_row(form.description) }}
+
+                    <div class="row">
+                        <div class="col-md-6">{{ form_row(form.category) }}</div>
+                        <div class="col-md-6">{{ form_row(form.location) }}</div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">{{ form_row(form.eventDate) }}</div>
+                        <div class="col-md-6">{{ form_row(form.photoFile) }}</div>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <h6 class="text-uppercase text-muted mb-3">2. How can we contact you?</h6>
+                    <div class="row">
+                        <div class="col-md-6">{{ form_row(form.contactName) }}</div>
+                        <div class="col-md-6">{{ form_row(form.contactEmail) }}</div>
+                    </div>
+                    {{ form_row(form.contactPhone) }}
+
+                    <button type="submit" class="btn btn-{{ type == 'found' ? 'success' : 'danger' }} btn-lg w-100 mt-2">
+                        <i class="bi bi-send"></i> Publish report
+                    </button>
+                {{ form_end(form) }}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card shadow-sm border-0 mb-3">
+            <div class="card-body">
+                <h5><i class="bi bi-lightbulb text-warning"></i> Tips</h5>
+                <ul class="small mb-0 ps-3">
+                    <li>Give a clear title (example: "Blue Samsung phone").</li>
+                    <li>Describe the color, brand, and special marks.</li>
+                    <li>Add a photo if you can. It helps a lot.</li>
+                    <li>Choose the most exact place and date.</li>
+                    <li>Do not write private numbers (card, passport) in the description.</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="card shadow-sm border-0">
+            <div class="card-body">
+                <h5><i class="bi bi-diagram-3 text-primary"></i> How it works</h5>
+                <ol class="small mb-0 ps-3">
+                    <li>You publish your report.</li>
+                    <li>People can see it and send a request.</li>
+                    <li>The team checks the proof.</li>
+                    <li>You are contacted by email.</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

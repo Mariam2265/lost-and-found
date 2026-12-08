@@ -1,0 +1,75 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Claim: {{ item.title }}{% endblock %}
+
+{% block body %}
+<div class="row justify-content-center">
+    <div class="col-lg-9">
+        <div class="glass-card p-4">
+            <div class="d-flex align-items-center gap-3 mb-3">
+                <div class="stat-icon {{ item.status == 'lost' ? 's-red' : 's-green' }}"><i class="bi bi-qr-code-scan"></i></div>
+                <div>
+                    <h3 class="section-title mb-0">
+                        {{ item.status == 'found' ? 'Is this your' : 'Did you find this' }} <span>item?</span>
+                    </h3>
+                    <div class="text-secondary small">You opened this page from a QR code or a link.</div>
+                </div>
+            </div>
+
+            <div class="row g-3 mb-4">
+                <div class="col-md-5">
+                    {% if item.photo %}
+                        <img src="{{ asset('uploads/items/' ~ item.photo) }}" class="detail-img" alt="{{ item.title }}">
+                    {% else %}
+                        <div class="placeholder-img d-flex align-items-center justify-content-center rounded-4" style="height: 200px;">
+                            <i class="bi bi-image fs-1"></i>
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="col-md-7">
+                    <span class="badge bg-{{ item.status == 'lost' ? 'danger' : 'success' }}">
+                        {{ item.status == 'lost' ? 'Lost' : 'Found' }}
+                    </span>
+                    <h4 class="mt-2">{{ item.title }}</h4>
+                    <div class="chips">
+                        <span class="chip"><i class="bi bi-tag"></i> {{ item.category }}</span>
+                        <span class="chip"><i class="bi bi-geo-alt"></i> {{ item.location }}</span>
+                        <span class="chip"><i class="bi bi-calendar-event"></i> {{ item.eventDate|date('d M Y') }}</span>
+                    </div>
+                    <p class="text-secondary mb-0">{{ item.description|nl2br }}</p>
+                </div>
+            </div>
+
+            {% if blocked %}
+                <div class="alert alert-info mb-3"><i class="bi bi-info-circle"></i> {{ blocked }}</div>
+            {% else %}
+                <h5>{{ item.status == 'found' ? 'Prove that it is yours' : 'Tell us where the item is' }}</h5>
+                <p class="text-secondary small">
+                    {{ item.status == 'found'
+                        ? 'Describe something only the owner knows (a mark, the wallpaper, what is inside).'
+                        : 'Explain where you found it and how you can return it.' }}
+                </p>
+                {{ form_start(form) }}
+                    {{ form_widget(form) }}
+                    <button type="submit" class="btn btn-glow btn-lg rounded-pill w-100">
+                        <i class="bi bi-send"></i> {{ item.status == 'found' ? 'This is mine: send my claim' : 'I found it: send my message' }}
+                    </button>
+                {{ form_end(form) }}
+
+                <div class="glass-card p-3 mt-4 small">
+                    <strong>What happens next?</strong>
+                    <ol class="mb-0 mt-1">
+                        <li>The admin checks your claim.</li>
+                        <li>If it is valid, the admin contacts you by email.</li>
+                        <li>The item is then marked as returned.</li>
+                    </ol>
+                </div>
+            {% endif %}
+
+            <a href="{{ path('app_item_view', {id: item.id}) }}" class="btn btn-link px-0 mt-3">
+                <i class="bi bi-arrow-left"></i> See the full report
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

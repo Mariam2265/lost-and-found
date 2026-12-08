@@ -1,0 +1,48 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Notifications{% endblock %}
+
+{% block body %}
+{% set icons = {
+    match: 'bi-stars text-warning',
+    success: 'bi-check-circle-fill text-success',
+    warning: 'bi-exclamation-triangle-fill text-warning',
+    info: 'bi-info-circle-fill text-primary',
+} %}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="section-title mb-0"><i class="bi bi-bell"></i> My <span>notifications</span></h2>
+    {% if notifications|length %}
+        <form method="post" action="{{ path('app_notifications_clear') }}" onsubmit="return confirm('Delete all notifications?');">
+            <input type="hidden" name="_token" value="{{ csrf_token('clear_notifications') }}">
+            <button class="btn btn-outline-danger btn-sm rounded-pill"><i class="bi bi-trash"></i> Clear all</button>
+        </form>
+    {% endif %}
+</div>
+
+<div class="glass-card">
+    {% for n in notifications %}
+        <div class="d-flex align-items-start gap-3 p-3 border-bottom {{ n.id in unreadIds ? 'bg-primary bg-opacity-10' }}">
+            <i class="bi {{ icons[n.type] ?? 'bi-info-circle-fill text-primary' }} fs-4"></i>
+            <div class="flex-grow-1">
+                {% if n.link %}
+                    <a href="{{ n.link }}" class="text-decoration-none fw-semibold">{{ n.message }}</a>
+                {% else %}
+                    <span class="fw-semibold">{{ n.message }}</span>
+                {% endif %}
+                {% if n.id in unreadIds %}<span class="badge bg-primary ms-1">New</span>{% endif %}
+                <div class="small text-muted">{{ n.createdAt|date('d M Y, H:i') }}</div>
+            </div>
+            <form method="post" action="{{ path('app_notification_delete', {id: n.id}) }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('notif' ~ n.id) }}">
+                <button class="btn btn-sm btn-outline-secondary" aria-label="Delete"><i class="bi bi-x-lg"></i></button>
+            </form>
+        </div>
+    {% else %}
+        <div class="p-5 text-center text-muted">
+            <i class="bi bi-bell-slash fs-1"></i>
+            <p class="mt-2 mb-0">No notification yet.</p>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}

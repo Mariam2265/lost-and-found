@@ -1,0 +1,29 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Lost & Found{% endblock %}
+
+{% block body %}
+    <h1>Latest items</h1>
+    <div class="row">
+        {% for item in items %}
+            <div class="col-md-4 mb-3">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">{{ item.title }}</h5>
+                        <span class="badge bg-{{ item.status == 'lost' ? 'danger' : 'success' }}">
+                            {{ item.status }}
+                        </span>
+                        <p class="mt-2">{{ item.description|slice(0, 80) }}...</p>
+                        <p class="text-muted small">
+                            {{ item.category }} - {{ item.location }}
+                        </p>
+                        <a href="{{ path('app_item_show', {id: item.id}) }}"
+                           class="btn btn-primary btn-sm">Details</a>
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <p>No items yet.</p>
+        {% endfor %}
+    </div>
+{% endblock %}
