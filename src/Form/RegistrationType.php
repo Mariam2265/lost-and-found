@@ -10,7 +10,6 @@ use Symfony\Component\Form\Extension\Core\Type\RepeatedType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
-use Symfony\Component\Validator\Constraints\Length;
 use Symfony\Component\Validator\Constraints\NotBlank;
 
 class RegistrationType extends AbstractType
@@ -19,11 +18,13 @@ class RegistrationType extends AbstractType
     {
         $builder
             ->add('fullName', TextType::class, [
+                'empty_data' => '',
                 'label' => 'Full name',
                 'constraints' => [new NotBlank(['message' => 'Your name is required.'])],
             ])
             ->add('email', EmailType::class, [
                 'label' => 'Email',
+                'empty_data' => '',
             ])
             ->add('plainPassword', RepeatedType::class, [
                 'type' => PasswordType::class,
@@ -31,10 +32,7 @@ class RegistrationType extends AbstractType
                 'first_options' => ['label' => 'Password'],
                 'second_options' => ['label' => 'Repeat password'],
                 'invalid_message' => 'The two passwords must match.',
-                'constraints' => [
-                    new NotBlank(['message' => 'Enter a password.']),
-                    new Length(['min' => 6, 'minMessage' => 'At least 6 characters.']),
-                ],
+                'constraints' => PasswordRules::constraints(),
             ]);
     }
 

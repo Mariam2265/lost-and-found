@@ -21,19 +21,22 @@ class Claim
 
     #[ORM\Column(length: 100)]
     #[Assert\NotBlank(message: 'Your name is required.')]
+    #[Assert\Length(max: 100)]
     private ?string $claimantName = null;
 
     #[ORM\Column(length: 180)]
     #[Assert\NotBlank(message: 'Your email is required.')]
     #[Assert\Email(message: 'Enter a valid email.')]
+    #[Assert\Length(max: 180)]
     private ?string $claimantEmail = null;
 
     #[ORM\Column(length: 30, nullable: true)]
+    #[Assert\Length(max: 30)]
     private ?string $claimantPhone = null;
 
     #[ORM\Column(type: Types::TEXT)]
     #[Assert\NotBlank(message: 'The message is required.')]
-    #[Assert\Length(min: 10, minMessage: 'Please write at least 10 characters.')]
+    #[Assert\Length(min: 10, max: 2000, minMessage: 'Please write at least 10 characters.')]
     private ?string $message = null;
 
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
@@ -46,6 +49,23 @@ class Claim
     #[ORM\ManyToOne(inversedBy: 'claims')]
     #[ORM\JoinColumn(nullable: false)]
     private ?Item $item = null;
+
+    /** The member who sent the claim. */
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
+    private ?User $claimant = null;
+
+    public function getClaimant(): ?User
+    {
+        return $this->claimant;
+    }
+
+    public function setClaimant(?User $claimant): static
+    {
+        $this->claimant = $claimant;
+
+        return $this;
+    }
 
     public function __construct()
     {

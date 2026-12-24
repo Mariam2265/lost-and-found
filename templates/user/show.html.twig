@@ -1,0 +1,22 @@
+{% extends 'base.html.twig' %}
+{% block title %}Member{% endblock %}
+{% block body %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h2 class="section-title mb-0">{{ member.fullName ?: member.email }}</h2>
+    
+</div>
+<p>{{ member.email }}</p>
+<div class="glass-card p-3 mb-3">
+    <h5>Reports ({{ items|length }})</h5>
+    <ul class="mb-0">
+        {% for item in items %}<li><a href="{{ path('app_item_show', {id: item.id}) }}">{{ item.title }}</a> - {{ item.status }}, {{ item.reviewStatus }}</li>{% else %}<li>None</li>{% endfor %}
+    </ul>
+</div>
+<div class="glass-card p-3 mb-3">
+    <h5>Claims ({{ claims|length }})</h5>
+    <ul class="mb-0">
+        {% for claim in claims %}<li><a href="{{ path('app_claim_show', {id: claim.id}) }}">{{ claim.item.title }}</a> - {{ claim.status }}</li>{% else %}<li>None</li>{% endfor %}
+    </ul>
+</div>
+<a class="btn btn-link px-0" href="{{ path('app_user_index') }}">Back to list</a>
+{% endblock %}

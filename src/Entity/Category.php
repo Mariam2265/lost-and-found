@@ -16,6 +16,7 @@ class Category
 
     #[ORM\Column(length: 255)]
     #[Assert\NotBlank(message: 'The name is required.')]
+    #[Assert\Length(max: 255)]
     private ?string $name = null;
 
     public function getId(): ?int

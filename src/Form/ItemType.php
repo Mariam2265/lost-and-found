@@ -31,10 +31,12 @@ class ItemType extends AbstractType
                 ],
             ])
             ->add('title', TextType::class, [
+                'empty_data' => '',
                 'label' => 'Title',
                 'attr' => ['placeholder' => 'Example: Black leather wallet'],
             ])
             ->add('description', TextareaType::class, [
+                'empty_data' => '',
                 'label' => 'Description',
                 'attr' => ['rows' => 4, 'placeholder' => 'Color, brand, special marks...'],
             ])
@@ -64,8 +66,10 @@ class ItemType extends AbstractType
                     ]),
                 ],
             ])
-            ->add('contactName', TextType::class, ['label' => 'Your name'])
-            ->add('contactEmail', EmailType::class, ['label' => 'Your email'])
+            ->add('contactName', TextType::class, [
+                'empty_data' => '','label' => 'Your name'])
+            ->add('contactEmail', EmailType::class, [
+                'empty_data' => '','label' => 'Your email'])
             ->add('contactPhone', TextType::class, [
                 'label' => 'Your phone (optional)',
                 'required' => false,

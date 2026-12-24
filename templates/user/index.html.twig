@@ -1,0 +1,36 @@
+{% extends 'base.html.twig' %}
+{% block title %}Members{% endblock %}
+{% block body %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h2 class="section-title mb-0">Members</h2>
+    
+</div>
+<div class="glass-card table-responsive">
+    <table class="table align-middle mb-0">
+        <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Actions</th></tr></thead>
+        <tbody>
+        {% for u in users %}
+            <tr>
+                <td><a href="{{ path('app_user_show', {id: u.id}) }}">{{ u.fullName ?: '-' }}</a></td>
+                <td>{{ u.email }}</td>
+                <td><span class="badge bg-{{ 'ROLE_ADMIN' in u.roles ? 'danger' : 'secondary' }}">{{ 'ROLE_ADMIN' in u.roles ? 'Admin' : 'Member' }}</span></td>
+                <td class="text-end">
+                    {% if u.id != app.user.id %}
+<form method="post" action="{{ path('app_user_role', {id: u.id}) }}" class="d-inline" onsubmit="return confirm('Change the role of this account?');">
+    <input type="hidden" name="_token" value="{{ csrf_token('role' ~ u.id) }}">
+    <button class="btn btn-outline-primary btn-sm">{{ 'ROLE_ADMIN' in u.roles ? 'Make member' : 'Make admin' }}</button>
+</form>
+<form method="post" action="{{ path('app_user_delete', {id: u.id}) }}" class="d-inline" onsubmit="return confirm('Delete this account?');">
+    <input type="hidden" name="_token" value="{{ csrf_token('delete_user' ~ u.id) }}">
+    <button class="btn btn-outline-danger btn-sm">Delete</button>
+</form>
+                    {% else %}<small class="text-muted">You</small>{% endif %}
+                </td>
+            </tr>
+        {% else %}
+            <tr><td colspan="4" class="text-center text-muted py-4">No accounts.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

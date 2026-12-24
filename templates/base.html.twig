@@ -7,6 +7,7 @@
     <script>
         (function () {
             var t = 'light';
+            try { t = localStorage.getItem('theme') === 'dark' ? 'dark' : 'light'; } catch (e) {}
             try { t = localStorage.getItem('theme') || 'light'; } catch (e) {}
             document.documentElement.setAttribute('data-bs-theme', t);
             document.documentElement.classList.add('js');
@@ -49,13 +50,14 @@
                             <li><a class="dropdown-item" href="{{ path('app_claim_index') }}"><i class="bi bi-chat-left-text"></i> Claims</a></li>
                             <li><a class="dropdown-item" href="{{ path('app_category_index') }}"><i class="bi bi-tags"></i> Categories</a></li>
                             <li><a class="dropdown-item" href="{{ path('app_location_index') }}"><i class="bi bi-geo-alt"></i> Locations</a></li>
+                            <li><a class="dropdown-item" href="{{ path('app_user_index') }}"><i class="bi bi-people"></i> Members</a></li>
                         </ul>
                     </li>
                 </ul>
                 <div class="d-flex align-items-center gap-2">
                     <button id="themeToggle" class="theme-btn" type="button" aria-label="Toggle dark mode"></button>
                     <span class="small text-secondary d-none d-lg-inline">{{ app.user.userIdentifier }}</span>
-                    <a class="btn btn-outline-danger rounded-pill px-3" href="{{ path('app_logout') }}">
+                    <a class="btn btn-outline-danger rounded-pill px-3" href="{{ logout_path('main') }}">
                         <i class="bi bi-box-arrow-right"></i> Logout
                     </a>
                 </div>
@@ -69,6 +71,7 @@
                         <li class="nav-item"><a class="nav-link" href="{{ path('app_items') }}"><i class="bi bi-grid"></i> Browse</a></li>
                        
                         <li class="nav-item"><a class="nav-link" href="{{ path('app_my_reports') }}"><i class="bi bi-folder2-open"></i> My reports</a></li>
+                        <li class="nav-item"><a class="nav-link" href="{{ path('app_my_claims') }}"><i class="bi bi-chat-left-text"></i> My claims</a></li>
                     {% endif %}
                 </ul>
                 <div class="d-flex align-items-center gap-2">
@@ -94,9 +97,11 @@
                             </button>
                             <ul class="dropdown-menu dropdown-menu-end shadow border-0">
                                 <li><a class="dropdown-item" href="{{ path('app_my_reports') }}"><i class="bi bi-folder2-open"></i> My reports</a></li>
+                                <li><a class="dropdown-item" href="{{ path('app_my_claims') }}"><i class="bi bi-chat-left-text"></i> My claims</a></li>
                                 <li><a class="dropdown-item" href="{{ path('app_notifications') }}"><i class="bi bi-bell"></i> Notifications</a></li>
+                                <li><a class="dropdown-item" href="{{ path('app_profile') }}"><i class="bi bi-gear"></i> My profile</a></li>
                                 <li><hr class="dropdown-divider"></li>
-                                <li><a class="dropdown-item" href="{{ path('app_logout') }}"><i class="bi bi-box-arrow-right"></i> Logout</a></li>
+                                <li><a class="dropdown-item" href="{{ logout_path('main') }}"><i class="bi bi-box-arrow-right"></i> Logout</a></li>
                             </ul>
                         </div>
                     {% else %}
