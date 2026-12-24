@@ -15,13 +15,16 @@ class PublicClaimType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
-            ->add('claimantName', TextType::class, ['label' => 'Your name'])
-            ->add('claimantEmail', EmailType::class, ['label' => 'Your email'])
+            ->add('claimantName', TextType::class, [
+                'empty_data' => '','label' => 'Your name'])
+            ->add('claimantEmail', EmailType::class, [
+                'empty_data' => '','label' => 'Your email'])
             ->add('claimantPhone', TextType::class, [
                 'label' => 'Your phone (optional)',
                 'required' => false,
             ])
             ->add('message', TextareaType::class, [
+                'empty_data' => '',
                 'label' => 'Proof or details',
                 'attr' => [
                     'rows' => 4,

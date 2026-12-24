@@ -1,22 +1,22 @@
 {% extends 'base.html.twig' %}
-
-{% block title %}Item{% endblock %}
-
+{% block title %}{{ item.title }}{% endblock %}
 {% block body %}
-    <h1>Item</h1>
-
-    <table class="table">
-        <tbody>
-            <tr>
-                <th>Id</th>
-                <td>{{ item.id }}</td>
-            </tr>
-        </tbody>
-    </table>
-
-    <a href="{{ path('app_item_index') }}">back to list</a>
-
-    <a href="{{ path('app_item_edit', {'id': item.id}) }}">edit</a>
-
-    {{ include('item/_delete_form.html.twig') }}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h2 class="section-title mb-0">{{ item.title }}</h2>
+    
+</div>
+<div class="glass-card p-4 mb-3">
+    {% if item.photo %}<img src="{{ asset('uploads/items/' ~ item.photo) }}" class="detail-img mb-3" alt="{{ item.title }}">{% endif %}
+    <p>{{ item.description|nl2br }}</p>
+    <ul class="list-group">
+        <li class="list-group-item">Type: <strong>{{ item.status }}</strong> - Review: <strong>{{ item.reviewStatus }}</strong> - {{ item.resolved ? 'Resolved' : 'Open' }}</li>
+        <li class="list-group-item">Category: <strong>{{ item.category }}</strong> - Place: <strong>{{ item.location }}</strong></li>
+        <li class="list-group-item">Date: <strong>{{ item.eventDate|date('d M Y') }}</strong></li>
+        <li class="list-group-item">Contact: {{ item.contactName }} - {{ item.contactEmail }}{{ item.contactPhone ? ' - ' ~ item.contactPhone }}</li>
+    </ul>
+</div>
+<a class="btn btn-link px-0" href="{{ path('app_item_index') }}">Back to list</a>
+<a class="btn btn-outline-secondary btn-sm" href="{{ path('app_item_view', {id: item.id}) }}">Public view and QR code</a>
+<a class="btn btn-outline-primary btn-sm" href="{{ path('app_item_edit', {id: item.id}) }}">Edit</a>
+{{ include('item/_delete_form.html.twig') }}
 {% endblock %}

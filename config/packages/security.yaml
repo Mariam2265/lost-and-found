@@ -23,8 +23,13 @@ security:
                 check_path: app_login
                 enable_csrf: true
                 default_target_path: app_post_login
+            # 5 failed attempts for the same email and IP block the login for 15 minutes
+            login_throttling:
+                max_attempts: 5
+                interval: '15 minutes'
             logout:
                 path: app_logout
+                enable_csrf: true
                 target: app_home
 
     access_control:
@@ -33,6 +38,9 @@ security:
         - { path: ^/report, roles: ROLE_USER }
         - { path: ^/my-reports, roles: ROLE_USER }
         - { path: ^/c/, roles: ROLE_USER }
+        - { path: ^/my-claims, roles: ROLE_USER }
+        - { path: ^/profile, roles: ROLE_USER }
+        - { path: ^/notifications, roles: ROLE_USER }
 
 when@test:
     security:

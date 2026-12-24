@@ -1,0 +1,4 @@
+# Uploaded files are served as files only: never executed as PHP (Apache).
+<FilesMatch "(?i)\.(php[0-9]?|phtml|phar)$">
+    Require all denied
+</FilesMatch>

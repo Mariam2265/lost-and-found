@@ -41,7 +41,7 @@ class ItemRepository extends ServiceEntityRepository
     //        ;
     //    }
 
-public function search(?string $q = null, ?string $status = null, ?int $categoryId = null, bool $hideResolved = false, bool $approvedOnly = false): array
+public function search(?string $q = null, ?string $status = null, ?int $categoryId = null, bool $hideResolved = false, bool $approvedOnly = false, ?int $locationId = null): array
 {
     $qb = $this->createQueryBuilder('i')
         ->leftJoin('i.category', 'c')->addSelect('c')
@@ -57,6 +57,9 @@ public function search(?string $q = null, ?string $status = null, ?int $category
     }
     if ($categoryId) {
         $qb->andWhere('c.id = :cat')->setParameter('cat', $categoryId);
+    }
+    if ($locationId) {
+        $qb->andWhere('l.id = :loc')->setParameter('loc', $locationId);
     }
     if ($hideResolved) {
         $qb->andWhere('i.resolved = false');

@@ -16,9 +16,11 @@ class Location
 
     #[ORM\Column(length: 255)]
     #[Assert\NotBlank(message: 'The name is required.')]
+    #[Assert\Length(max: 255)]
     private ?string $name = null;
 
     #[ORM\Column(length: 255, nullable: true)]
+    #[Assert\Length(max: 255)]
     private ?string $address = null;
 
     public function getId(): ?int

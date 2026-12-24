@@ -1,11 +1,10 @@
 {% extends 'base.html.twig' %}
-
-{% block title %}New Location{% endblock %}
-
+{% block title %}New location{% endblock %}
 {% block body %}
-    <h1>Create new Location</h1>
-
-    {{ include('location/_form.html.twig') }}
-
-    <a href="{{ path('app_location_index') }}">back to list</a>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h2 class="section-title mb-0">New location</h2>
+    
+</div>
+<div class="glass-card p-4 mb-3">{{ include('location/_form.html.twig') }}</div>
+<a class="btn btn-link px-0" href="{{ path('app_location_index') }}"><i class="bi bi-arrow-left"></i> Back to list</a>
 {% endblock %}
