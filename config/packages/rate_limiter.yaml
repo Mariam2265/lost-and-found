@@ -1,12 +1,17 @@
 framework:
     rate_limiter:
-        registration:
-            policy: fixed_window
-            lock_factory: null
-            limit: 5
-            interval: '1 hour'
         claim:
-            policy: fixed_window
-            lock_factory: null
+            policy: sliding_window
             limit: 5
             interval: '1 hour'
+            lock_factory: null
+        report:
+            policy: sliding_window
+            limit: 10
+            interval: '1 hour'
+            lock_factory: null
+        register:
+            policy: sliding_window
+            limit: 5
+            interval: '1 hour'
+            lock_factory: null

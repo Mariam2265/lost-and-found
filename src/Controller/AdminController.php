@@ -87,24 +87,31 @@ class AdminController extends AbstractController
         }
 
         $item = $claim->getItem();
-        if (!$claim->isPending() || ($decision === 'approve' && $item->isResolved())) {
+        if ($claim->getStatus() !== Claim::STATUS_PENDING || ($decision === 'approve' && $item->isResolved())) {
             $this->addFlash('warning', 'This claim can no longer be decided.');
 
-            return $this->redirectToRoute('app_admin');
+            return $this->redirectToRoute('app_claim_index');
         }
 
         if ($decision === 'approve') {
             $claim->setStatus(Claim::STATUS_APPROVED);
             $item->setResolved(true);
-            // Only one person can get the item back.
+            $notifier->notify(
+                $item->getOwner(),
+                sprintf('Good news! Your report "%s" was marked as returned.', $item->getTitle()),
+                'app_my_reports',
+                [],
+                'success'
+            );
+            $notifier->notify($claim->getClaimant(), sprintf('Your claim for "%s" was approved. The admin will contact you.', $item->getTitle()), 'app_my_claims', [], 'success');
+
+            // The item is returned: the other waiting claims are closed.
             foreach ($item->getClaims() as $other) {
-                if ($other !== $claim && $other->isPending()) {
+                if ($other !== $claim && $other->getStatus() === Claim::STATUS_PENDING) {
                     $other->setStatus(Claim::STATUS_REJECTED);
                     $notifier->notify($other->getClaimant(), sprintf('Your claim for "%s" was rejected.', $item->getTitle()), 'app_my_claims', [], 'warning');
                 }
             }
-            $notifier->notify($item->getOwner(), sprintf('Good news! Your report "%s" was marked as returned.', $item->getTitle()), 'app_my_reports', [], 'success');
-            $notifier->notify($claim->getClaimant(), sprintf('Your claim for "%s" was approved.', $item->getTitle()), 'app_my_claims', [], 'success');
             $this->addFlash('success', 'Claim approved. The item is now marked as resolved.');
         } else {
             $claim->setStatus(Claim::STATUS_REJECTED);

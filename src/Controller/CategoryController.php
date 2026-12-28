@@ -45,7 +45,7 @@ final class CategoryController extends AbstractController
         ]);
     }
 
-    #[Route('/{id}', name: 'app_category_show', methods: ['GET'])]
+    #[Route('/{id}', requirements: ['id' => '\d+'], name: 'app_category_show', methods: ['GET'])]
     public function show(Category $category): Response
     {
         return $this->render('category/show.html.twig', [
@@ -71,12 +71,12 @@ final class CategoryController extends AbstractController
         ]);
     }
 
-    #[Route('/{id}', name: 'app_category_delete', methods: ['POST'])]
+    #[Route('/{id}', requirements: ['id' => '\d+'], name: 'app_category_delete', methods: ['POST'])]
     public function delete(Request $request, Category $category, EntityManagerInterface $entityManager, ItemRepository $items): Response
     {
         if ($this->isCsrfTokenValid('delete'.$category->getId(), $request->getPayload()->getString('_token'))) {
             if ($items->count(['category' => $category]) > 0) {
-                $this->addFlash('warning', 'This category is used by some reports, so it cannot be deleted.');
+                $this->addFlash('warning', 'This category is used by some items. Move or delete them first.');
             } else {
                 $entityManager->remove($category);
                 $entityManager->flush();

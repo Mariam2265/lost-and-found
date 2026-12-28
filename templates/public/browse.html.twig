@@ -17,7 +17,7 @@
                 <option value="found" {{ status == 'found' ? 'selected' }}>Found</option>
             </select>
         </div>
-        <div class="col-md-2">
+        <div class="col-md-3">
             <select name="category" class="form-select">
                 <option value="">All categories</option>
                 {% for category in categories %}
@@ -25,7 +25,7 @@
                 {% endfor %}
             </select>
         </div>
-        <div class="col-md-3">
+        <div class="col-md-2">
             <select name="location" class="form-select">
                 <option value="">All places</option>
                 {% for location in locations %}

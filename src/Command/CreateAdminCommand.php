@@ -39,13 +39,7 @@ class CreateAdminCommand extends Command
             return Command::FAILURE;
         }
 
-        if (strlen((string) $input->getArgument('password')) < 8) {
-            $io->error('The password needs at least 8 characters.');
-            return Command::FAILURE;
-        }
-
         $user = new User();
-        $user->setFullName('Administrator');
         $user->setEmail($email);
         $user->setRoles(['ROLE_ADMIN']);
         $user->setPassword($this->hasher->hashPassword($user, (string) $input->getArgument('password')));

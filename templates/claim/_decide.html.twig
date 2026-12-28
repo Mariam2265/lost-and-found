@@ -1,8 +1,10 @@
-{% if claim.pending %}
-    {% for d, label in {approve: 'Approve', reject: 'Reject'} %}
-        <form method="post" action="{{ path('app_admin_claim_decide', {id: claim.id, decision: d}) }}" class="d-inline">
-            <input type="hidden" name="_token" value="{{ csrf_token('decide' ~ claim.id) }}">
-            <button class="btn btn-sm {{ d == 'approve' ? 'btn-success' : 'btn-outline-danger' }}">{{ label }}</button>
-        </form>
-    {% endfor %}
+{% if claim.status == 'pending' and not claim.item.resolved %}
+<form method="post" action="{{ path('app_admin_claim_decide', {id: claim.id, decision: 'approve'}) }}" class="d-inline">
+    <input type="hidden" name="_token" value="{{ csrf_token('decide' ~ claim.id) }}">
+    <button class="btn btn-success btn-sm">Approve</button>
+</form>
+<form method="post" action="{{ path('app_admin_claim_decide', {id: claim.id, decision: 'reject'}) }}" class="d-inline">
+    <input type="hidden" name="_token" value="{{ csrf_token('decide' ~ claim.id) }}">
+    <button class="btn btn-outline-warning btn-sm">Reject</button>
+</form>
 {% endif %}

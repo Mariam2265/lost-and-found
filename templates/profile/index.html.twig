@@ -1,0 +1,28 @@
+{% extends 'base.html.twig' %}
+{% block title %}My profile{% endblock %}
+{% block body %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h2 class="section-title mb-0">My <span>profile</span></h2>
+    
+</div>
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="glass-card p-4">
+            <h5>Account information</h5>
+            {{ form_start(profile) }}
+            {{ form_widget(profile) }}
+            <button class="btn btn-primary">Save</button>
+            {{ form_end(profile) }}
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="glass-card p-4">
+            <h5>Change password</h5>
+            {{ form_start(password) }}
+            {{ form_widget(password) }}
+            <button class="btn btn-primary">Change password</button>
+            {{ form_end(password) }}
+        </div>
+    </div>
+</div>
+{% endblock %}
