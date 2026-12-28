@@ -10,7 +10,10 @@ use Symfony\Component\Form\Extension\Core\Type\RepeatedType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Component\Validator\Constraints\Length;
 use Symfony\Component\Validator\Constraints\NotBlank;
+use Symfony\Component\Validator\Constraints\Email;
+use Symfony\Component\Validator\Constraints\Regex;
 
 class RegistrationType extends AbstractType
 {
@@ -18,13 +21,13 @@ class RegistrationType extends AbstractType
     {
         $builder
             ->add('fullName', TextType::class, [
-                'empty_data' => '',
                 'label' => 'Full name',
-                'constraints' => [new NotBlank(['message' => 'Your name is required.'])],
+                'constraints' => [new NotBlank(['message' => 'Your name is required.']), new Length(max: 100)],
             ])
             ->add('email', EmailType::class, [
                 'label' => 'Email',
                 'empty_data' => '',
+                'constraints' => [new NotBlank(), new Email(), new Length(max: 180)],
             ])
             ->add('plainPassword', RepeatedType::class, [
                 'type' => PasswordType::class,
@@ -32,7 +35,11 @@ class RegistrationType extends AbstractType
                 'first_options' => ['label' => 'Password'],
                 'second_options' => ['label' => 'Repeat password'],
                 'invalid_message' => 'The two passwords must match.',
-                'constraints' => PasswordRules::constraints(),
+                'constraints' => [
+                    new NotBlank(message: 'Enter a password.'),
+                    new Length(min: 8, max: 4096, minMessage: 'At least 8 characters.'),
+                    new Regex(pattern: '/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/', message: 'Use a lowercase letter, an uppercase letter and a number.'),
+                ],
             ]);
     }
 

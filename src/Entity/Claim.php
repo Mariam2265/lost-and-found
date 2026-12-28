@@ -36,7 +36,8 @@ class Claim
 
     #[ORM\Column(type: Types::TEXT)]
     #[Assert\NotBlank(message: 'The message is required.')]
-    #[Assert\Length(min: 10, max: 2000, minMessage: 'Please write at least 10 characters.')]
+    #[Assert\Length(min: 10, minMessage: 'Please write at least 10 characters.')]
+    #[Assert\Length(max: 2000)]
     private ?string $message = null;
 
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
@@ -50,22 +51,13 @@ class Claim
     #[ORM\JoinColumn(nullable: false)]
     private ?Item $item = null;
 
-    /** The member who sent the claim. */
     #[ORM\ManyToOne]
     #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
     private ?User $claimant = null;
 
-    public function getClaimant(): ?User
-    {
-        return $this->claimant;
-    }
-
-    public function setClaimant(?User $claimant): static
-    {
-        $this->claimant = $claimant;
-
-        return $this;
-    }
+    public function getClaimant(): ?User { return $this->claimant; }
+    public function setClaimant(?User $claimant): static { $this->claimant = $claimant; return $this; }
+    public function isPending(): bool { return $this->status === self::STATUS_PENDING; }
 
     public function __construct()
     {

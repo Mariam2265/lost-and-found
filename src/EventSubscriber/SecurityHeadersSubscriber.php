@@ -15,18 +15,9 @@ class SecurityHeadersSubscriber implements EventSubscriberInterface
 
     public function onResponse(ResponseEvent $event): void
     {
-        if (!$event->isMainRequest()) {
-            return;
-        }
-
         $headers = $event->getResponse()->headers;
-        $headers->set('X-Content-Type-Options', 'nosniff');
         $headers->set('X-Frame-Options', 'DENY');
+        $headers->set('X-Content-Type-Options', 'nosniff');
         $headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
-        $headers->set('Content-Security-Policy', "object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'");
-
-        if ($event->getRequest()->isSecure()) {
-            $headers->set('Strict-Transport-Security', 'max-age=31536000');
-        }
     }
 }

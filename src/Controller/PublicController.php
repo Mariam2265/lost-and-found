@@ -4,17 +4,17 @@ namespace App\Controller;
 use App\Repository\ClaimRepository;
 use App\Entity\Claim;
 use App\Entity\Item;
-use App\Repository\LocationRepository;
-use App\Service\QrCodeService;
-use Symfony\Component\HttpKernel\Exception\TooManyRequestsHttpException;
-use Symfony\Component\RateLimiter\RateLimiterFactory;
-use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use App\Entity\User;
 use App\Form\ItemType;
 use App\Form\PublicClaimType;
 use App\Repository\CategoryRepository;
 use App\Repository\ItemRepository;
 use App\Service\FileUploader;
+use App\Service\QrCodeService;
+use App\Repository\LocationRepository;
+use Symfony\Component\HttpKernel\Exception\TooManyRequestsHttpException;
+use Symfony\Component\RateLimiter\RateLimiterFactory;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -30,7 +30,6 @@ class PublicController extends AbstractController
         $status = $request->query->get('status');
         $status = in_array($status, ['lost', 'found'], true) ? $status : null;
         $categoryId = $request->query->getInt('category') ?: null;
-
         $locationId = $request->query->getInt('location') ?: null;
 
         $all = $items->search($q ?: null, $status, $categoryId, false, true, $locationId);
@@ -57,27 +56,23 @@ class PublicController extends AbstractController
     #[Route('/items/{id}', name: 'app_item_view', requirements: ['id' => '\d+'], methods: ['GET'])]
     public function view(Item $item, QrCodeService $qr): Response
     {
-        $isOwner = $item->getOwner() === $this->getUser();
+        $user = $this->getUser();
+        $isOwner = $user instanceof User && $item->getOwner() === $user;
 
         // Unpublished reports are visible only to the admin and to their owner.
         if (!$item->isApproved() && !$this->isGranted('ROLE_ADMIN') && !$isOwner) {
             throw $this->createNotFoundException();
         }
 
-        // Same QR code as on the poster: it opens the claim page.
         $claimQr = $item->isApproved() && !$item->isResolved()
-            ? $qr->dataUri($this->generateUrl('app_item_claim', ['id' => $item->getId()], UrlGeneratorInterface::ABSOLUTE_URL))
+            ? $qr->dataUri($this->generateUrl('app_item_claim', ['id' => $item->getId()], UrlGeneratorInterface::ABSOLUTE_URL), 220)
             : null;
 
-        return $this->render('public/view.html.twig', [
-            'item' => $item,
-            'isOwner' => $isOwner,
-            'claimQr' => $claimQr,
-        ]);
+        return $this->render('public/view.html.twig', ['item' => $item, 'claimQr' => $claimQr]);
     }
 
     #[Route('/report', name: 'app_report', methods: ['GET', 'POST'])]
-    public function report(Request $request, EntityManagerInterface $em, FileUploader $uploader, RateLimiterFactory $reportLimiter): Response
+    public function report(Request $request, EntityManagerInterface $em, FileUploader $uploader): Response
     {
         /** @var User $user */
         $user = $this->getUser();
@@ -96,10 +91,6 @@ class PublicController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            if (!$reportLimiter->create($user->getUserIdentifier())->consume()->isAccepted()) {
-                throw new TooManyRequestsHttpException(message: 'Too many reports. Try again later.');
-            }
-
             $file = $form->get('photoFile')->getData();
             if ($file) {
                 $item->setPhoto($uploader->upload($file));
@@ -153,7 +144,7 @@ public function claim(Item $item, Request $request, EntityManagerInterface $em, 
 
     if (!$blocked && $form->isSubmitted() && $form->isValid()) {
         if (!$claimLimiter->create($user->getUserIdentifier())->consume()->isAccepted()) {
-            throw new TooManyRequestsHttpException(message: 'Too many claims. Try again later.');
+            throw new TooManyRequestsHttpException(3600, 'Too many claims. Try again later.');
         }
 
         $em->persist($claim);
@@ -161,7 +152,7 @@ public function claim(Item $item, Request $request, EntityManagerInterface $em, 
 
         $this->addFlash('success', 'Your claim was sent. The admin will check it and contact you by email.');
 
-        return $this->redirectToRoute('app_my_claims');
+        return $this->redirectToRoute('app_item_view', ['id' => $item->getId()]);
     }
 
     return $this->render('public/claim.html.twig', [

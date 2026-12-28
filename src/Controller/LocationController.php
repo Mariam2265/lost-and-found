@@ -45,7 +45,7 @@ final class LocationController extends AbstractController
         ]);
     }
 
-    #[Route('/{id}', requirements: ['id' => '\d+'], name: 'app_location_show', methods: ['GET'])]
+    #[Route('/{id}', name: 'app_location_show', methods: ['GET'])]
     public function show(Location $location): Response
     {
         return $this->render('location/show.html.twig', [
@@ -71,12 +71,12 @@ final class LocationController extends AbstractController
         ]);
     }
 
-    #[Route('/{id}', requirements: ['id' => '\d+'], name: 'app_location_delete', methods: ['POST'])]
+    #[Route('/{id}', name: 'app_location_delete', methods: ['POST'])]
     public function delete(Request $request, Location $location, EntityManagerInterface $entityManager, ItemRepository $items): Response
     {
         if ($this->isCsrfTokenValid('delete'.$location->getId(), $request->getPayload()->getString('_token'))) {
             if ($items->count(['location' => $location]) > 0) {
-                $this->addFlash('warning', 'This location is used by some items. Move or delete them first.');
+                $this->addFlash('warning', 'This location is used by some reports, so it cannot be deleted.');
             } else {
                 $entityManager->remove($location);
                 $entityManager->flush();

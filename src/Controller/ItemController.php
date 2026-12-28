@@ -12,7 +12,6 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
-#[\Symfony\Component\Security\Http\Attribute\IsGranted('ROLE_ADMIN')]
 #[Route('/admin/item')]
 class ItemController extends AbstractController
 {

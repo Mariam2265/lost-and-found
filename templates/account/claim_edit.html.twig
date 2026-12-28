@@ -1,0 +1,8 @@
+{% extends 'base.html.twig' %}
+{% block title %}Edit claim{% endblock %}
+{% block body %}
+<div class="glass-card p-4 mx-auto" style="max-width: 640px;">
+    <h2 class="section-title">Claim for {{ claim.item.title }}</h2>
+    {{ form_start(form) }}{{ form_widget(form) }}<button class="btn btn-glow rounded-pill">Save</button>{{ form_end(form) }}
+</div>
+{% endblock %}

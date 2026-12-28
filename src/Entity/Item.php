@@ -26,12 +26,13 @@ class Item
 
     #[ORM\Column(length: 255)]
     #[Assert\NotBlank(message: 'The title is required.')]
-    #[Assert\Length(min: 3, max: 255, minMessage: 'At least 3 characters.')]
+    #[Assert\Length(min: 3, minMessage: 'At least 3 characters.')]
+    #[Assert\Length(max: 255)]
     private ?string $title = null;
 
     #[ORM\Column(type: Types::TEXT)]
     #[Assert\NotBlank(message: 'The description is required.')]
-    #[Assert\Length(max: 5000)]
+    #[Assert\Length(max: 2000)]
     private ?string $description = null;
 
     #[ORM\Column(length: 20)]
@@ -103,7 +104,7 @@ class Item
     public function setStatus(string $status): static { $this->status = $status; return $this; }
 
     public function getEventDate(): ?\DateTimeInterface { return $this->eventDate; }
-    public function setEventDate(?\DateTimeInterface $eventDate): static { $this->eventDate = $eventDate; return $this; }
+    public function setEventDate(\DateTimeInterface $eventDate): static { $this->eventDate = $eventDate; return $this; }
 
     public function getPhoto(): ?string { return $this->photo; }
     public function setPhoto(?string $photo): static { $this->photo = $photo; return $this; }

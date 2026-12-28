@@ -14,7 +14,7 @@ class LocationType extends AbstractType
     {
         $builder
             ->add('name', TextType::class, ['label' => 'Name', 'empty_data' => ''])
-            ->add('address', TextType::class, ['label' => 'Address', 'required' => false]);
+            ->add('address', TextType::class, ['label' => 'Address (optional)', 'required' => false]);
     }
 
     public function configureOptions(OptionsResolver $resolver): void

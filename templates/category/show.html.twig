@@ -1,12 +1,10 @@
 {% extends 'base.html.twig' %}
-{% block title %}Category{% endblock %}
+{% block title %}{{ category.name }}{% endblock %}
 {% block body %}
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-    <h2 class="section-title mb-0">Category</h2>
+<div class="glass-card p-4 mx-auto" style="max-width: 560px;">
+    <h2 class="section-title">{{ category.name }}</h2>
     
+    <a class="btn btn-outline-secondary btn-sm" href="{{ path('app_category_index') }}">Back to list</a>
+    <a class="btn btn-outline-primary btn-sm" href="{{ path('app_category_edit', {id: category.id}) }}">Edit</a>
 </div>
-<ul class="list-group mb-3">
-    <li class="list-group-item">Name: <strong>{{ category.name }}</strong></li>
-</ul>
-<a class="btn btn-link px-0" href="{{ path('app_category_index') }}"><i class="bi bi-arrow-left"></i> Back to list</a>
 {% endblock %}
