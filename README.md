@@ -31,3 +31,15 @@ They use a separate database (`<your database>_test`), emptied before each test.
 5. Point the web server at `public/` and enable HTTPS.
 
 On Apache hosting, add the rewrite file with `composer require symfony/apache-pack`.
+
+## How matching works
+Only approved and unresolved items are compared. A lost item and a found item of the same category get a score out of 100:
+
+| Criterion | Points |
+|---|---|
+| Same category | 30 |
+| Same location | 20 |
+| Event dates within 3 / 7 / 30 days | 20 / 15 / 8 |
+| Similar words in title and description | up to 30 |
+
+A match is created from 60 points, and both owners are notified.
