@@ -67,8 +67,8 @@
                 {# ---------- VISITOR AND MEMBER MENU ---------- #}
                 <ul class="navbar-nav me-auto">
                     <li class="nav-item"><a class="nav-link" href="{{ path('app_home') }}"><i class="bi bi-house"></i> Home</a></li>
-                    {% if is_granted('ROLE_USER') %}
                         <li class="nav-item"><a class="nav-link" href="{{ path('app_items') }}"><i class="bi bi-grid"></i> Browse</a></li>
+                    {% if is_granted('ROLE_USER') %}
                        
                         <li class="nav-item"><a class="nav-link" href="{{ path('app_my_reports') }}"><i class="bi bi-folder2-open"></i> My reports</a></li>
                         <li class="nav-item"><a class="nav-link" href="{{ path('app_my_claims') }}"><i class="bi bi-chat-left-text"></i> My claims</a></li>

@@ -17,12 +17,14 @@ use App\Repository\ItemRepository;
 #[Route('/admin/category')]
 final class CategoryController extends AbstractController
 {
+    use PaginatesLists;
+
     #[Route(name: 'app_category_index', methods: ['GET'])]
-    public function index(CategoryRepository $categoryRepository): Response
+    public function index(Request $request, CategoryRepository $categoryRepository): Response
     {
-        return $this->render('category/index.html.twig', [
-            'categories' => $categoryRepository->findAll(),
-        ]);
+        [$rows, $page, $pages] = $this->paginate($categoryRepository->findAll(), $request);
+
+        return $this->render('category/index.html.twig', ['categories' => $rows, 'page' => $page, 'pages' => $pages]);
     }
 
     #[Route('/new', name: 'app_category_new', methods: ['GET', 'POST'])]
