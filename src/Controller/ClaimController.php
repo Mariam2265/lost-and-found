@@ -18,14 +18,20 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[Route('/admin/claim')]
 final class ClaimController extends AbstractController
 {
+    use PaginatesLists;
+
     #[Route(name: 'app_claim_index', methods: ['GET'])]
     public function index(Request $request, ClaimRepository $claims): Response
     {
         $status = $request->query->get('status');
         $status = in_array($status, ['pending', 'approved', 'rejected'], true) ? $status : null;
 
+        [$rows, $page, $pages] = $this->paginate($claims->findBy($status ? ['status' => $status] : [], ['createdAt' => 'DESC']), $request);
+
         return $this->render('claim/index.html.twig', [
-            'claims' => $claims->findBy($status ? ['status' => $status] : [], ['createdAt' => 'DESC']),
+            'claims' => $rows,
+            'page' => $page,
+            'pages' => $pages,
             'status' => $status,
         ]);
     }

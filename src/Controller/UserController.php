@@ -17,10 +17,14 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[Route('/admin/user')]
 class UserController extends AbstractController
 {
+    use PaginatesLists;
+
     #[Route('', name: 'app_user_index', methods: ['GET'])]
-    public function index(UserRepository $users): Response
+    public function index(Request $request, UserRepository $users): Response
     {
-        return $this->render('user/index.html.twig', ['users' => $users->findBy([], ['id' => 'ASC'])]);
+        [$rows, $page, $pages] = $this->paginate($users->findBy([], ['id' => 'ASC']), $request);
+
+        return $this->render('user/index.html.twig', ['users' => $rows, 'page' => $page, 'pages' => $pages]);
     }
 
     #[Route('/{id}', name: 'app_user_show', requirements: ['id' => '\d+'], methods: ['GET'])]

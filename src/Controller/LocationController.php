@@ -17,12 +17,14 @@ use App\Repository\ItemRepository;
 #[Route('/admin/location')]
 final class LocationController extends AbstractController
 {
+    use PaginatesLists;
+
     #[Route(name: 'app_location_index', methods: ['GET'])]
-    public function index(LocationRepository $locationRepository): Response
+    public function index(Request $request, LocationRepository $locationRepository): Response
     {
-        return $this->render('location/index.html.twig', [
-            'locations' => $locationRepository->findAll(),
-        ]);
+        [$rows, $page, $pages] = $this->paginate($locationRepository->findAll(), $request);
+
+        return $this->render('location/index.html.twig', ['locations' => $rows, 'page' => $page, 'pages' => $pages]);
     }
 
     #[Route('/new', name: 'app_location_new', methods: ['GET', 'POST'])]

@@ -16,15 +16,17 @@ use Symfony\Component\Routing\Attribute\Route;
 #[Route('/admin/item')]
 class ItemController extends AbstractController
 {
+    use PaginatesLists;
+
     #[Route('/', name: 'app_item_index', methods: ['GET'])]
     public function index(Request $request, ItemRepository $itemRepository): Response
     {
-        return $this->render('item/index.html.twig', [
-            'items' => $itemRepository->search(
-                $request->query->get('q'),
-                $request->query->get('status')
-            ),
-        ]);
+        [$rows, $page, $pages] = $this->paginate(
+            $itemRepository->search($request->query->get('q'), $request->query->get('status')),
+            $request
+        );
+
+        return $this->render('item/index.html.twig', ['items' => $rows, 'page' => $page, 'pages' => $pages]);
     }
 
     #[Route('/new', name: 'app_item_new', methods: ['GET', 'POST'])]

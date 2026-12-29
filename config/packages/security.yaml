@@ -34,7 +34,6 @@ security:
 
     access_control:
         - { path: ^/admin, roles: ROLE_ADMIN }
-        - { path: ^/items, roles: ROLE_USER }
         - { path: ^/report, roles: ROLE_USER }
         - { path: ^/my-reports, roles: ROLE_USER }
         - { path: ^/c/, roles: ROLE_USER }
